@@ -1,0 +1,1342 @@
+[
+  {
+    "name": "version",
+    "description": "Show installed KiCad version",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "pcb_drc",
+    "description": "Check PCB design rules. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_pcb"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "sch_erc",
+    "description": "Check schematic electrical rules. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_sch"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "sch_pdf",
+    "description": "Export schematic PDF. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_sch"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "sch_bom",
+    "description": "Export bill of materials. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_sch"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "pcb_gerbers",
+    "description": "Export Gerber files. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_pcb"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "pcb_drill",
+    "description": "Export drill files. Writes to a new folder next to input.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute local path of saved .kicad_pcb"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "ipc_status",
+    "description": "Read live KiCad IPC version and list open schematic sheets, project names and paths. No edits.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "ipc_selftest",
+    "description": "Test KiCad 11 editing on a temporary schematic in a dedicated headless process. Never touches the current project.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "sch_live_read",
+    "description": "Inspect the current KiCad 11 sheet via IPC including unsaved symbols, wires, junctions, labels and net IDs. Use exact project, path and sheet from ipc_status. Returns 100 items at a time, millimeters.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sheet": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "project",
+        "path",
+        "sheet"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "sch_live_edit",
+    "description": "KiCad 11 live schematic. Use exact project/path/sheet/revision from current read. Defaults to preview. Set preview=false to apply one undoable group, never saves. Coordinates [x,y] mm. place requires library (Library:Symbol), ref, at, optional angle/value/footprint. set needs id UUID and value or footprint. move needs symbol id and at, does not drag wires. wire needs points. junction needs at. label needs at and text. delete needs id. Split wires explicitly at junctions. Read back and verify nets after changes. Do not retry uncertain commits blindly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sheet": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "place",
+                  "set",
+                  "move",
+                  "wire",
+                  "junction",
+                  "label",
+                  "delete"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "library": {
+                "type": "string"
+              },
+              "angle": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "value": {
+                "type": "string"
+              },
+              "footprint": {
+                "type": "string"
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "project",
+        "path",
+        "sheet",
+        "revision",
+        "operations"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "sch_live_save",
+    "description": "Explicitly save the open schematic including user edits. Only when requested. Requires fresh revision and save_all_current_changes=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sheet": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "save_all_current_changes": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "project",
+        "path",
+        "sheet",
+        "revision",
+        "save_all_current_changes"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_status",
+    "description": "List open KiCad PCB paths only, including projects without an open schematic.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "pcb_live_read",
+    "description": "Read open board by exact path from pcb_live_status. Includes unsaved geometry, IDs, nets, pads and revision. Pages of 60, mm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "pcb_live_edit",
+    "description": "Edit live KiCad PCB in mm. Preview defaults true. One undo group, no save. Use exact path and fresh revision. Required fields by action: {\"pad_move\": \"id number at\", \"move\": \"id at\", \"rotate\": \"id angle\", \"value\": \"id value\", \"text\": \"id text\", \"delete\": \"id\", \"track\": \"start end width net layer\", \"via\": \"at diameter drill net\", \"line\": \"start end width layer\", \"label\": \"at text layer\", \"resize\": \"id width\", \"reroute\": \"id start end\", \"layer\": \"id layer\", \"lock\": \"id locked\", \"duplicate\": \"id at ref\"}. move/rotate footprint follows straight track ends at pad centers by default (follow=false detaches); absolute degrees. duplicate copies footprint and nets. pad_move: footprint id, pad number string and absolute at mm. Optional shift_marker moves matching short silk line below a Bench Port pad. Local override only. Use canonical layers. Inspect and DRC after edit, no autorouting. Never blindly retry.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "pad_move",
+                  "move",
+                  "rotate",
+                  "value",
+                  "text",
+                  "delete",
+                  "track",
+                  "via",
+                  "line",
+                  "label",
+                  "resize",
+                  "reroute",
+                  "layer",
+                  "lock",
+                  "duplicate"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "shift_marker": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "start": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "end": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "width": {
+                "type": "number"
+              },
+              "diameter": {
+                "type": "number"
+              },
+              "drill": {
+                "type": "number"
+              },
+              "angle": {
+                "type": "number"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "net": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "follow": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "preview": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "path",
+        "revision",
+        "operations"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_save",
+    "description": "Save all open PCB edits only on explicit request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "save_all_current_changes": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "revision",
+        "save_all_current_changes"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_refill",
+    "description": "Refill all zones on the current PCB without saving. Requires apply=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "apply": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "revision",
+        "apply"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_drc",
+    "description": "Check a temporary snapshot of unsaved PCB with adjacent project rules. No save.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "pcb_film",
+    "description": "Export saved local .kicad_pcb as 1:1 monochrome film in a new folder. One file per selected layer, optional outline. Default B.Cu positive, no mirror. Drill 0 none, 1 small, 2 actual. Choose polarity and mirror explicitly for process.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "svg"
+          ]
+        },
+        "mirror": {
+          "type": "boolean"
+        },
+        "negative": {
+          "type": "boolean"
+        },
+        "outline": {
+          "type": "boolean"
+        },
+        "drill": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_pitch",
+    "description": "Set center spacing in mm on one or more two-pad footprints. Anchor pad 1 fixed, pad 2 follows existing axis by default. Straight tracks follow. Moves matching short Bench Port silk marker. Changes board instances only, no library edits or save. Preview default true. Verify connector fit, silk clearance and DRC.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "pitch_mm": {
+          "type": "number"
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "moving": {
+          "type": "string"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "revision",
+        "refs",
+        "pitch_mm"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_live_inspect",
+    "description": "Read live selection, active and visible layers, detailed item data by ref, net, or UUID. Page with offset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "net": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "pcb_live_view",
+    "description": "Change active layer or select board items by reference or UUID. Pass select=[] to clear selection. No changes to copper.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "active_layer": {
+          "type": "string"
+        },
+        "select": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "pcb_film_wizard",
+    "description": "Film Wizard for PCB phototools. options lists settings. Use preview for actual 1:1 SVG proofs, then export for PDF/SVG and recipe. Default source live requires revision from pcb_live_read, includes unsaved edits. Saved uses file on disk. Confirm which side faces resist and polarity with user. One film per layer. Mirror front/back independently. No PCB save.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "live",
+            "saved"
+          ]
+        },
+        "step": {
+          "type": "string",
+          "enum": [
+            "options",
+            "preview",
+            "export"
+          ]
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "bottom",
+            "top",
+            "both",
+            "masks",
+            "silk",
+            "custom"
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "mirror": {
+          "type": "string",
+          "enum": [
+            "none",
+            "front",
+            "back",
+            "all"
+          ]
+        },
+        "polarity": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "negative"
+          ]
+        },
+        "holes": {
+          "type": "string",
+          "enum": [
+            "none",
+            "pilot",
+            "actual"
+          ]
+        },
+        "outline": {
+          "type": "boolean"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "svg",
+            "both"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "step"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_editor_open",
+    "description": "Open KiCad Symbol or Footprint Editor via KiCad IPC tool action in a running KiCad project. For footprint only, optional library and name load an item into an already opened editor. Never overwrites pending changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_editor_status",
+    "description": "List active Symbol and Footprint Editor documents with exact library nickname and name, modified flag and errors per editor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "lib_search",
+    "description": "Search loaded KiCad symbols or footprints, optional library nickname. Returns up to 80 matches from offset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "lib_definition",
+    "description": "Read a library symbol or footprint definition by exact nickname and name without editing. Native KiCad protobuf JSON in chunks, lengths in nm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "library",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "lib_editor_read",
+    "description": "Read active editor including unsaved item IDs, types, coordinates in mm and fresh revision. Set detail=true for native protobuf JSON (nanometers) or filter by id. Offset pages of 40.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "library",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "lib_editor_save",
+    "description": "Explicitly save current library editor changes. Use copy_to=Library:Name for a new copy without overwrite. Requires confirm=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "copy_to": {
+          "type": "string"
+        },
+        "confirm": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "library",
+        "name",
+        "revision",
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_editor_select",
+    "description": "Select current editor items by UUID. Empty array clears selection.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 250
+        }
+      },
+      "required": [
+        "kind",
+        "library",
+        "name",
+        "revision",
+        "ids"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_editor_edit",
+    "description": "Live symbol and footprint item edits. Use latest read and preview first. Applies one undo group, no save. Absolute [x,y] mm. pin requires at, number, name, optional direction RIGHT/LEFT/UP/DOWN, electrical PASSIVE/INPUT/OUTPUT/POWER_INPUT etc, length and shape. pad requires at, number, size [w,h], style smd or pth with drill, shape CIRCLE/RECTANGLE/OVAL. label: text and at. line: footprint start,end,width,layer. graphic and field: symbol patch_json. change, duplicate or delete use id. patch_json merges native fields from detail read, arrays replaced, nm. Use save separately. Verify readback.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "symbol",
+            "footprint"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "pin",
+                  "pad",
+                  "label",
+                  "line",
+                  "graphic",
+                  "field",
+                  "change",
+                  "duplicate",
+                  "delete"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "start": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "end": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "width": {
+                "type": "number"
+              },
+              "drill": {
+                "type": "number"
+              },
+              "number": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "length": {
+                "type": "number"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "electrical": {
+                "type": "string"
+              },
+              "shape": {
+                "type": "string"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "pth",
+                  "smd"
+                ]
+              },
+              "patch_json": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "preview": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "kind",
+        "library",
+        "name",
+        "revision",
+        "operations"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_file_read",
+    "description": "Read saved .kicad_sym or .pretty directory by absolute local path. List items or provide name for exact native S-expression. Revision and offset for paging. No unsaved data.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "lib_file_write",
+    "description": "Create or replace a single named item in a project library, including a new .pretty or .kicad_sym. Use complete native (symbol ...) or (footprint ...) S-expression and revision from read, or NEW for a new library. Preview validates via KiCad SVG and is default. Close this library in editors before commit, preview=false applies atomically with backup. No library table changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "revision",
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "lib_file_svg",
+    "description": "Render an existing named symbol or footprint from a saved library to an SVG proof folder. Path to .kicad_sym or .pretty.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  },
+  {
+    "name": "kicad_open_window",
+    "description": "Open a visible installed KiCad application, optionally with existing local files. GerbView accepts Gerber and drill files, not SVG/PDF. Use files=[] for an empty window. Avoid duplicates for already open projects, PCBs or sheets. preview=true validates without launching.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "string",
+          "enum": [
+            "project",
+            "schematic",
+            "pcb",
+            "gerbview",
+            "drawing_sheet",
+            "calculator"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32
+        },
+        "preview": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "window"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  }
+]
